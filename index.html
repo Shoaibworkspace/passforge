@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PassForge - Password Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="wrap">
+
+    <!-- top navbar -->
+    <div class="header">
+      <div class="logo">Pass<span>Forge</span></div>
+      <div class="tagline">Zero trust. Maximum entropy.</div>
+    </div>
+
+    <!-- hero text -->
+    <div class="hero">
+      <h1>Forge passwords<br /><em>nobody can crack.</em></h1>
+      <p>Cryptographically strong &middot; Fully customisable &middot; Nothing leaves your browser</p>
+    </div>
+
+    <!-- main generator card -->
+    <div class="card">
+
+      <div class="card-title">Password Output</div>
+
+      <!-- the actual password shows here -->
+      <div class="pw-box">
+        <span class="pw-text pw-placeholder" id="pwText">
+          Click "Generate" to create a password
+        </span>
+        <button class="copy-btn" id="copyBtn" title="Copy to clipboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- strength bar -->
+      <div class="strength-row">
+        <div class="str-track">
+          <div class="str-fill" id="strFill"></div>
+        </div>
+        <span class="str-label" id="strLabel">-</span>
+      </div>
+
+      <!-- entropy meter (20 segments) -->
+      <div class="card-title">Entropy</div>
+      <div class="entropy-row">
+        <div class="ent-segs" id="entSegs"></div>
+        <span class="ent-label" id="entBits">0 bits</span>
+      </div>
+
+      <!-- length slider -->
+      <div class="card-title">Password Length</div>
+      <div class="len-header">
+        <span style="font-size: 0.75rem; color: var(--text-muted);">characters</span>
+        <span class="len-val" id="lenVal">16</span>
+      </div>
+      <input type="range" id="lenSlider" min="6" max="64" value="16" />
+      <div class="tick-row">
+        <span>6</span>
+        <span>16</span>
+        <span>32</span>
+        <span>48</span>
+        <span>64</span>
+      </div>
+
+      <!-- character type toggles -->
+      <div class="card-title">Character Types</div>
+      <div class="chip-grid">
+        <div class="chip on" data-type="uppercase">
+          <span class="chip-icon">A</span>
+          <span class="chip-name">Uppercase</span>
+          <span class="chip-eg">A-Z</span>
+        </div>
+        <div class="chip on" data-type="lowercase">
+          <span class="chip-icon">a</span>
+          <span class="chip-name">Lowercase</span>
+          <span class="chip-eg">a-z</span>
+        </div>
+        <div class="chip on" data-type="numbers">
+          <span class="chip-icon">1</span>
+          <span class="chip-name">Numbers</span>
+          <span class="chip-eg">0-9</span>
+        </div>
+        <div class="chip on" data-type="special">
+          <span class="chip-icon">#</span>
+          <span class="chip-name">Symbols</span>
+          <span class="chip-eg">!@#$</span>
+        </div>
+      </div>
+
+      <!-- exclude ambiguous chars toggle -->
+      <div class="sw-row">
+        <span class="sw-label">
+          Exclude ambiguous characters
+          <span style="font-family: monospace; font-size: 0.72rem;">(0 O 1 I l)</span>
+        </span>
+        <label class="sw">
+          <input type="checkbox" id="exAmb" />
+          <span class="sw-track"></span>
+        </label>
+      </div>
+
+      <!-- how many passwords to generate -->
+      <div class="sw-row" style="margin-bottom: 22px;">
+        <span class="sw-label">Quantity (max 10)</span>
+        <div class="qty-wrap" style="width: 130px; margin-bottom: 0;">
+          <button class="qty-btn" id="qMinus">&#8722;</button>
+          <input type="number" class="qty-in" id="qtyIn" value="1" min="1" max="10" />
+          <button class="qty-btn" id="qPlus">&#43;</button>
+        </div>
+      </div>
+
+      <!-- action buttons -->
+      <div class="btn-row">
+        <button class="btn-primary" id="genBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+          Generate Password
+        </button>
+        <button class="btn-ghost" id="clrBtn">Clear</button>
+      </div>
+
+      <!-- batch results show here when qty > 1 -->
+      <div id="multiList" class="multi-list"></div>
+
+    </div>
+    <!-- end generator card -->
+
+    <!-- history section -->
+    <div class="card">
+      <div class="hist-header">
+        <div>
+          <div class="card-title" style="margin-bottom: 2px;">History</div>
+          <p style="font-size: 0.75rem; color: var(--text-muted);">
+            Last 20 passwords &bull; saved in your browser
+          </p>
+        </div>
+        <button class="btn-ghost" id="clrHist" style="padding: 7px 14px; font-size: 0.78rem;">
+          Clear All
+        </button>
+      </div>
+      <div class="hist-list" id="histList">
+        <div class="empty">No passwords yet. Generate one above!</div>
+      </div>
+    </div>
+
+    <!-- stats section -->
+    <div class="card">
+      <div class="card-title">Stats</div>
+      <div class="stats-grid">
+        <div class="stat">
+          <span class="stat-val" id="sTotal">0</span>
+          <span class="stat-lbl">Generated</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val" id="sCopied">0</span>
+          <span class="stat-lbl">Copied</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val" id="sAvgLen">-</span>
+          <span class="stat-lbl">Avg Length</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val" id="sAvgBits">-</span>
+          <span class="stat-lbl">Avg Entropy</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      PassForge &copy; 2025 &bull; Built by <strong>Shoaib</strong>
+      &bull; Passwords never leave your browser
+    </div>
+
+  </div>
+
+  <!-- toast popup -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
